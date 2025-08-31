@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="he">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8" />
     <title>ServiceMatch</title>
 </head>
 <body>
-<h1>ServiceMatch - בדיקה DevTools</h1>
-<p>האפליקציה רצה ומחוברת ל-MySQL.</p>
-<p><a href="/categories">לרשימת הקטגוריות »</a></p>
+<header th:replace="fragments/header :: header"></header>
+
+<h1>ServiceMatch - DevTools Test</h1>
+<p>The application is running and connected to MySQL.</p>
+<p><a href="/categories">Go to Categories »</a></p>
 </body>
 </html>

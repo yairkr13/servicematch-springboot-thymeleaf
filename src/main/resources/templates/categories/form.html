@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${category.id} != null ? 'Edit Category' : 'New Category'">Category</title>
+</head>
+<body>
+
+<header th:replace="fragments/header :: header"></header>
+
+<h2 th:text="${category.id} != null ? 'Edit Category' : 'New Category'">Category</h2>
+<p><a th:href="@{/categories}">« Back to List</a></p>
+
+<!-- Create form -->
+<form th:if="${category.id} == null"
+      th:action="@{/categories}" th:object="${category}" method="post">
+    <div>
+        <label for="name">Name *</label><br/>
+        <input id="name" type="text" th:field="*{name}" required autofocus/>
+        <div style="color:#b00" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+    </div>
+    <div style="margin-top:10px">
+        <button type="submit">Save</button>
+    </div>
+</form>
+
+<!-- Update form -->
+<form th:if="${category.id} != null"
+      th:action="@{/categories/{id}(id=${category.id})}" th:object="${category}" method="post">
+    <div>
+        <label for="name-edit">Name *</label><br/>
+        <input id="name-edit" type="text" th:field="*{name}" required autofocus/>
+        <div style="color:#b00" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+    </div>
+    <div style="margin-top:10px">
+        <button type="submit">Update</button>
+    </div>
+</form>
+
+</body>
+</html>

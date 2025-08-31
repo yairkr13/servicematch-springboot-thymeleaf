@@ -1,23 +1,31 @@
 <!DOCTYPE html>
-<html lang="he" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
-    <title>קטגוריות</title>
+    <title>Categories</title>
 </head>
 <body>
-<h2>קטגוריות</h2>
-<p><a th:href="@{/}">בית</a></p>
+<p><a th:href="@{/categories/new}">+ New Category</a></p>
+<h2>Categories</h2>
+<p><a th:href="@{/}">Home</a></p>
 
 <table border="1" cellpadding="6">
     <thead>
-    <tr><th>#</th><th>שם</th></tr>
+    <tr><th>#</th><th>Name</th><th>Actions</th></tr>
     </thead>
     <tbody>
     <tr th:each="c : ${items}">
         <td th:text="${c.id}">1</td>
         <td th:text="${c.name}">Plumbing</td>
+        <td>
+            <a th:href="@{|/categories/${c.id}/edit|}">Edit</a>
+            <form th:action="@{|/categories/${c.id}/delete|}" method="post" style="display:inline">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
     </tr>
     </tbody>
 </table>
+
 </body>
 </html>

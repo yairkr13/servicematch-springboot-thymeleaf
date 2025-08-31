@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="header">
+    <nav style="display:flex;gap:12px;align-items:center">
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/categories}">Categories</a>
+
+        <!-- כשמחוברים: מציג כפתור Logout -->
+        <span sec:authorize="isAuthenticated()">
+      <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit">Logout</button>
+      </form>
+    </span>
+
+        <!-- כשלא מחוברים: מציג קישור Login -->
+        <span sec:authorize="isAnonymous()">
+      <a th:href="@{/login}">Login</a>
+    </span>
+    </nav>
+    <hr/>
+</div>
+</body>
+</html>
