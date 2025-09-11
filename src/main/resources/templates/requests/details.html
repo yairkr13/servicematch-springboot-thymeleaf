@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/><title>Request Details</title></head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<p><a th:href="@{/requests}">« Back to My Requests</a></p>
+
+<h2 th:text="${req.title}">Title</h2>
+<p><b>Category:</b> <span th:text="${req.category.name}">Plumbing</span></p>
+<p><b>Status:</b> <span th:text="${req.status}">OPEN</span></p>
+<p><b>Created:</b> <span th:text="${#temporals.format(req.createdAt,'yyyy-MM-dd HH:mm')}">date</span></p>
+<p th:text="${req.description}">desc</p>
+
+<div th:if="${req.status.name() == 'OPEN'}" style="margin-top:12px">
+    <form th:action="@{|/requests/${req.id}/close|}" method="post" style="display:inline">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit">Close Request</button>
+    </form>
+</div>
+
+<h3 style="margin-top:18px">Proposals</h3>
+<table border="1" cellpadding="6" th:if="${#lists.size(proposals) > 0}">
+    <thead><tr><th>#</th><th>Provider</th><th>Price</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    <tr th:each="p : ${proposals}">
+        <td th:text="${p.id}">1</td>
+        <td th:text="${p.provider.username}">provider1</td>
+        <td th:text="${#numbers.formatDecimal(p.price,1,2)}">350.00</td>
+        <td th:text="${p.message}">msg</td>
+        <td th:text="${p.status}">PENDING</td>
+        <td>
+            <form th:if="${req.status.name() == 'OPEN' && p.status.name() == 'PENDING'}"
+                  th:action="@{|/requests/${req.id}/proposals/${p.id}/accept|}" method="post" style="display:inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit">Accept</button>
+            </form>
+            <form th:if="${req.status.name() == 'OPEN' && p.status.name() == 'PENDING'}"
+                  th:action="@{|/requests/${req.id}/proposals/${p.id}/reject|}" method="post" style="display:inline">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit">Reject</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<p th:if="${#lists.size(proposals) == 0}">No proposals yet.</p>
+
+</body>
+</html>

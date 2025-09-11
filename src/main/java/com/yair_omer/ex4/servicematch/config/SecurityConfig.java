@@ -14,13 +14,13 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-    /** טוען משתמשים מה-DB וממפה ל-UserDetails (הסיסמה שמורה כבר ב-BCrypt). */
+    /** טענת משתמשים מה-DB למבנה UserDetails; .roles(...) יוצר סמכויות כ-ROLE_xxx */
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepo) {
         return username -> userRepo.findByUsername(username)
                 .map(u -> User.withUsername(u.getUsername())
-                        .password(u.getPassword())
-                        .roles(u.getRole()) // למשל ADMIN / SEEKER / PROVIDER (בלי ROLE_ בטבלה)
+                        .password(u.getPassword())         // צפוי להיות כבר מוצפן ב-BCrypt
+                        .roles(u.getRole())                // דוגמה: "ADMIN" / "SEEKER" / "PROVIDER"
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
@@ -30,26 +30,31 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** הרשאות, לוגין/לוגאאוט, דף 403, וניתוב הצלחה קבוע ל-"/". */
+    /** הרשאות, לוגין/לוגאאוט, דף 403, ניתוב הצלחה ל-"/" */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // השארת CSRF פעיל (ברירת מחדל) – חשוב לטפסי POST
+                // CSRF נשאר פעיל כברירת מחדל (מומלץ לטפסי POST)
                 .authorizeHttpRequests(auth -> auth
-                        // פתוחים לכולם
-                        .requestMatchers("/", "/login", "/register",
-                                "/css/**", "/js/**", "/images/**", "/webjars/**", "/.well-known/**", "/error").permitAll()
-                        // אזורים מוגני תפקיד
+                        // פתוח לכולם
+                        .requestMatchers(
+                                "/", "/login", "/register",
+                                "/css/**", "/js/**", "/images/**", "/webjars/**",
+                                "/.well-known/**", "/error**"
+                        ).permitAll()
+
+                        // אזורים לפי תפקיד
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/requests/**").hasRole("SEEKER")
-                        .requestMatchers("/proposals/**").hasRole("PROVIDER")
-                        // כל השאר – דורש התחברות
+                        .requestMatchers("/proposals/**", "/browse/**").hasRole("PROVIDER")
+
+                        // כל השאר דורש התחברות
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/login")              // דף הלוגין שלך (GET)
-                        .loginProcessingUrl("/login")     // ה-POST מהטופס
-                        .defaultSuccessUrl("/", true)     // תמיד נוחתים על "/"
+                        .loginPage("/login")              // GET /login
+                        .loginProcessingUrl("/login")     // POST /login
+                        .defaultSuccessUrl("/", true)     // לאחר התחברות - לדף הבית
                         .failureUrl("/login?error")
                         .permitAll()
                 )
