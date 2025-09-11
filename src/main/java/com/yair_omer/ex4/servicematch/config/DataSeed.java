@@ -1,22 +1,12 @@
 package com.yair_omer.ex4.servicematch.config;
 
-import com.yair_omer.ex4.servicematch.model.Category;
-import com.yair_omer.ex4.servicematch.repo.CategoryRepository;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
+// ניטרול זריעת דאטה בקוד - עוברים ל-data.sql בלבד.
+// אם תרצה להחזיר בעתיד, אפשר לשחזר את CommandLineRunner שהיה כאן.
+
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@Deprecated // משתמשים ב-data.sql, לא ב-seed בקוד
 public class DataSeed {
-    @Bean
-    CommandLineRunner seedCategories(CategoryRepository repo) {
-        return args -> {
-            if (repo.count() == 0) {
-                Category a = new Category(); a.setName("Plumbing");
-                Category b = new Category(); b.setName("Electricity");
-                repo.save(a);
-                repo.save(b);
-            }
-        };
-    }
+    // בכוונה ריק.
 }

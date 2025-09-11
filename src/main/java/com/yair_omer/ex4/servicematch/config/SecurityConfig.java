@@ -14,57 +14,53 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-    /**
-     * Load users from DB and adapt them to Spring Security's UserDetails.
-     * Assumes passwords are already BCrypt-encoded in DB.
-     */
+    /** טוען משתמשים מה-DB וממפה ל-UserDetails (הסיסמה שמורה כבר ב-BCrypt). */
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepo) {
         return username -> userRepo.findByUsername(username)
                 .map(u -> User.withUsername(u.getUsername())
-                        .password(u.getPassword())   // already BCrypt-encoded
-                        .roles(u.getRole())          // e.g. "USER"
+                        .password(u.getPassword())
+                        .roles(u.getRole()) // למשל ADMIN / SEEKER / PROVIDER (בלי ROLE_ בטבלה)
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 
-    /** Password encoder used both on registration and during login checks. */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /** HTTP security configuration. */
+    /** הרשאות, לוגין/לוגאאוט, דף 403, וניתוב הצלחה קבוע ל-"/". */
     @Bean
-    public SecurityFilterChain security(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // השארת CSRF פעיל (ברירת מחדל) – חשוב לטפסי POST
                 .authorizeHttpRequests(auth -> auth
-                        // Public endpoints:
-                        .requestMatchers(
-                                "/",                    // allow home page publicly if you want; remove if not needed
-                                "/login",
-                                "/register",
-                                "/css/**",
-                                "/js/**",
-                                "/images/**",
-                                "/.well-known/**"      // safe to allow; avoids devtools-related 404 noise
-                        ).permitAll()
-                        // Everything else requires authentication:
+                        // פתוחים לכולם
+                        .requestMatchers("/", "/login", "/register",
+                                "/css/**", "/js/**", "/images/**", "/webjars/**", "/.well-known/**", "/error").permitAll()
+                        // אזורים מוגני תפקיד
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/requests/**").hasRole("SEEKER")
+                        .requestMatchers("/proposals/**").hasRole("PROVIDER")
+                        // כל השאר – דורש התחברות
                         .anyRequest().authenticated()
                 )
-                // Default login page provided by Spring; after successful login go to "/"
-                .formLogin(login -> login
-                        .loginPage("/login")              // custom login page
-                        .defaultSuccessUrl("/", true)     // after login go home
+                .formLogin(form -> form
+                        .loginPage("/login")              // דף הלוגין שלך (GET)
+                        .loginProcessingUrl("/login")     // ה-POST מהטופס
+                        .defaultSuccessUrl("/", true)     // תמיד נוחתים על "/"
+                        .failureUrl("/login?error")
                         .permitAll()
                 )
-
-                // Logout goes back to login with a query param
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login?logout").permitAll()
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
                 )
-                // CSRF disabled for development; enable for production or add tokens to forms
-                .csrf(csrf -> csrf.disable());
+                .exceptionHandling(ex -> ex
+                        .accessDeniedPage("/error/403")
+                );
 
         return http.build();
     }
