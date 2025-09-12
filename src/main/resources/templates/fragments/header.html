@@ -3,30 +3,37 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 <div th:fragment="header">
-    <nav style="display:flex;gap:12px;align-items:center">
-        <a th:href="@{/}">Home</a>
-        <a th:href="@{/categories}">Categories</a>
+    <nav style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <!-- קישורים משותפים -->
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <a th:href="@{/}">Home</a>
+            <!-- אין Categories כאן -->
+            <a th:href="@{/requests}" sec:authorize="hasRole('SEEKER')">My Requests</a>
+            <a th:href="@{/browse}"   sec:authorize="hasRole('PROVIDER')">Browse Requests</a>
+            <a th:href="@{/admin}"    sec:authorize="hasRole('ADMIN')">Admin</a>
 
-        <!-- רק ל-Seeker -->
-        <a th:href="@{/requests}" sec:authorize="hasRole('SEEKER')">My Requests</a>
+            <span sec:authorize="isAnonymous()">
+    <a th:href="@{/login}">Login</a>
+    <a th:href="@{/register}">Register</a>
+  </span>
+            <span sec:authorize="isAuthenticated()">
+    <form th:action="@{/logout}" method="post" style="display:inline;">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button type="submit" style="background:none;border:none;color:blue;cursor:pointer;padding:0;">Logout</button>
+    </form>
+  </span>
+        </div>
 
-        <!-- רק ל-Provider -->
-        <a th:href="@{/browse}" sec:authorize="hasRole('PROVIDER')">Browse Requests</a>
-
-        <!-- רק ל-Admin -->
-        <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
-
-        <span sec:authorize="isAuthenticated()">
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                <button type="submit">Logout</button>
-            </form>
-        </span>
-
-        <span sec:authorize="isAnonymous()">
-            <a th:href="@{/login}">Login</a>
-            <a th:href="@{/register}">Register</a>
-        </span>
+        <!-- Greeting (ימני) -->
+        <div>
+            <span sec:authorize="isAuthenticated()">
+                <span th:if="${currentUser != null}"
+                      th:text="'Hello ' + ${currentUser.firstName} + '!'">Hello</span>
+                <span th:unless="${currentUser != null}">
+                    Hello <span sec:authentication="name">user</span>
+                </span>
+            </span>
+        </div>
     </nav>
     <hr/>
 </div>

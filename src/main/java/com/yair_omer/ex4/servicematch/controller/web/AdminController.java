@@ -54,7 +54,6 @@ public class AdminController {
             return "redirect:/admin";
         }
 
-        // ניקוי בסיס הנתונים (שם טבלאות – התאם אם שונים)
         jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
         jdbc.execute("TRUNCATE TABLE proposals");
         jdbc.execute("TRUNCATE TABLE service_requests");
@@ -62,7 +61,6 @@ public class AdminController {
         jdbc.execute("TRUNCATE TABLE users");
         jdbc.execute("SET FOREIGN_KEY_CHECKS=1");
 
-        // זריעה מחדש (אותו לוגיקה כמו ב-DataInitializer)
         seedDefaults();
 
         ra.addAttribute("msg", "Database has been reset and reseeded.");
@@ -72,18 +70,22 @@ public class AdminController {
     /* ===== helpers ===== */
 
     private void seedDefaults() {
-        upsertUser("admin",     "123123", "ADMIN");
-        upsertUser("seeker1",   "123123", "SEEKER");
-        upsertUser("provider1", "123123", "PROVIDER");
+        // משתמשים - אימייל בלבד
+        upsertUser("admin@example.com",     "123123", "ADMIN",    "Admin",    "User");
+        upsertUser("seeker@example.com",   "123123", "SEEKER",   "Seeker",   "One");
+        upsertUser("provider@example.com", "123123", "PROVIDER", "Provider", "One");
 
-        Category plumbing = upsertCategory("Plumbing");
+        // קטגוריות
+        Category plumbing    = upsertCategory("Plumbing");
         Category electrician = upsertCategory("Electrician");
         upsertCategory("Cleaning");
         upsertCategory("IT Support");
 
-        User seeker = users.findByUsername("seeker1").orElseThrow();
-        User provider = users.findByUsername("provider1").orElseThrow();
+        // טוענים לפי אימייל
+        User seeker   = users.findByEmailIgnoreCase("seeker@example.com").orElseThrow();
+        User provider = users.findByEmailIgnoreCase("provider@example.com").orElseThrow();
 
+        // בקשות לדוגמה
         ServiceRequest r1 = new ServiceRequest();
         r1.setTitle("Fix kitchen sink leak");
         r1.setDescription("Water dripping under the sink. Need quick fix today.");
@@ -100,6 +102,7 @@ public class AdminController {
         r2.setStatus(RequestStatus.OPEN);
         requests.save(r2);
 
+        // הצעת מחיר לדוגמה
         Proposal p = new Proposal();
         p.setServiceRequest(r1);
         p.setProvider(provider);
@@ -109,16 +112,28 @@ public class AdminController {
         proposals.save(p);
     }
 
-    private void upsertUser(String username, String raw, String role) {
-        users.findByUsername(username).ifPresentOrElse(u -> {
-            u.setPassword(enc.encode(raw));
+    private void upsertUser(String emailRaw,
+                            String rawPassword,
+                            String role,
+                            String firstName,
+                            String lastName) {
+
+        final String email = emailRaw.trim().toLowerCase();
+
+        users.findByEmailIgnoreCase(email).ifPresentOrElse(u -> {
+            u.setEmail(email);
+            u.setFirstName(firstName);
+            u.setLastName(lastName);
             u.setRole(role);
+            u.setPassword(enc.encode(rawPassword));
             users.save(u);
         }, () -> {
             User u = new User();
-            u.setUsername(username);
-            u.setPassword(enc.encode(raw));
+            u.setEmail(email);
+            u.setFirstName(firstName);
+            u.setLastName(lastName);
             u.setRole(role);
+            u.setPassword(enc.encode(rawPassword));
             users.save(u);
         });
     }
@@ -131,6 +146,5 @@ public class AdminController {
         });
     }
 
-    /* אובייקט קטן להצגת מונים בדף */
     public record Counts(long users, long categories, long requests, long proposals) {}
 }

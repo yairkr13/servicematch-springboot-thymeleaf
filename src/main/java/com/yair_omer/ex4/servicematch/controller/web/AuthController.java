@@ -1,51 +1,58 @@
 package com.yair_omer.ex4.servicematch.controller.web;
 
+import com.yair_omer.ex4.servicematch.dto.RegisterDTO;
 import com.yair_omer.ex4.servicematch.model.User;
 import com.yair_omer.ex4.servicematch.repo.UserRepository;
 import jakarta.validation.Valid;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
 public class AuthController {
 
-    private final UserRepository userRepo;
+    private final UserRepository users;
     private final PasswordEncoder encoder;
 
-    public AuthController(UserRepository userRepo, PasswordEncoder encoder) {
-        this.userRepo = userRepo;
+    public AuthController(UserRepository users, PasswordEncoder encoder) {
+        this.users = users;
         this.encoder = encoder;
     }
 
     @GetMapping("/register")
     public String registerForm(Model model) {
-        model.addAttribute("user", new User()); // username, password
+        model.addAttribute("dto", new RegisterDTO());
         return "auth/register";
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("user") User user,
-                           BindingResult br,
-                           Model model) {
-        if (br.hasErrors()) return "auth/register";
-        try {
-            user.setPassword(encoder.encode(user.getPassword()));
-            if (user.getRole() == null || user.getRole().isBlank()) {
-                user.setRole("USER");
-            }
-            userRepo.save(user);
-            // אחרי הרשמה → חזור ל־login עם פרמטר success
-            return "redirect:/login?registered";
-        } catch (DataIntegrityViolationException e) {
-            br.rejectValue("username", "dup", "Username already exists");
+    public String register(@Valid @ModelAttribute("dto") RegisterDTO dto,
+                           BindingResult binding) {
+        if (binding.hasErrors()) {
             return "auth/register";
         }
-    }
 
+        if (!"SEEKER".equals(dto.getRole()) && !"PROVIDER".equals(dto.getRole())) {
+            binding.rejectValue("role", "role.invalid", "Role must be SEEKER or PROVIDER");
+            return "auth/register";
+        }
+
+        String email = dto.getEmail().trim().toLowerCase();
+        if (users.existsByEmailIgnoreCase(email)) {
+            binding.rejectValue("email", "email.used", "Email already registered");
+            return "auth/register";
+        }
+
+        User u = new User();
+        u.setFirstName(dto.getFirstName().trim());
+        u.setLastName(dto.getLastName().trim());
+        u.setEmail(email);
+        u.setPassword(encoder.encode(dto.getPassword()));
+        u.setRole(dto.getRole());
+        users.save(u);
+
+        return "redirect:/login?registered";
+    }
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8"/>
     <title>Login</title>
 </head>
 <body>
@@ -9,28 +9,29 @@
 
 <h2>Login</h2>
 
-<!-- Spring Security expects POST /login with fields named 'username' and 'password' -->
 <form th:action="@{/login}" method="post">
-    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
     <div>
-        <label for="username">Username</label>
-        <input id="username" type="text" name="username" required />
+        <label for="username">Email</label>
+        <input type="text" id="username" name="username" required/>
     </div>
     <div>
         <label for="password">Password</label>
-        <input id="password" type="password" name="password" required />
+        <input type="password" id="password" name="password" required/>
     </div>
+
+    <!-- CSRF -->
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
     <button type="submit">Login</button>
 </form>
 
-<!-- Feedback messages -->
 <div th:if="${param.error}">
-    <p style="color:red">Invalid username or password</p>
+    <p style="color:red">Invalid email or password</p>
 </div>
 <div th:if="${param.logout}">
     <p style="color:green">You have been logged out</p>
 </div>
 
-<a href="/">Back to Home</a>
+<p><a th:href="@{/register}">Register</a></p>
 </body>
 </html>

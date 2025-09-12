@@ -26,7 +26,7 @@ public class ProposalController {
     /** רשימת ההצעות שה־provider שלי שלח */
     @GetMapping
     public String mine(Authentication auth, Model model) {
-        User me = users.findByUsername(auth.getName()).orElseThrow();
+        User me = users.findByEmailIgnoreCase(auth.getName()).orElseThrow();
         model.addAttribute("items", proposals.findAllByProviderOrderByCreatedAtDesc(me));
         return "proposals/list";
     }
@@ -47,7 +47,7 @@ public class ProposalController {
                          @RequestParam String message,
                          Authentication auth) {
         ServiceRequest req = requests.findById(requestId).orElseThrow();
-        User provider = users.findByUsername(auth.getName()).orElseThrow();
+        User provider = users.findByEmailIgnoreCase(auth.getName()).orElseThrow();
 
         Proposal p = new Proposal();
         p.setServiceRequest(req);

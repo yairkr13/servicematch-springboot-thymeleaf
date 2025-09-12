@@ -2,36 +2,40 @@ package com.yair_omer.ex4.servicematch.config;
 
 import com.yair_omer.ex4.servicematch.model.*;
 import com.yair_omer.ex4.servicematch.repo.*;
-import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
-import java.util.Optional;
 
 @Configuration
 public class DataInitializer {
 
     @Bean
-    CommandLineRunner seed(UserRepository users,
+    ApplicationRunner seed(UserRepository users,
                            CategoryRepository cats,
                            ServiceRequestRepository requests,
                            ProposalRepository proposals,
                            PasswordEncoder enc) {
-        return args -> {
-            upsertUser(users, enc, "admin",     "123123", "ADMIN");
-            upsertUser(users, enc, "seeker1",   "123123", "SEEKER");
-            upsertUser(users, enc, "provider1", "123123", "PROVIDER");
 
-            Category plumbing = upsertCategory(cats, "Plumbing");
+        return args -> {
+            // 1) Users — אימייל הוא שם המשתמש
+            upsertUser(users, enc, "admin@example.com",     "123123", "ADMIN",    "Admin",    "User");
+            upsertUser(users, enc, "seeker@example.com",   "123123", "SEEKER",   "Seeker",   "One");
+            upsertUser(users, enc, "provider@example.com", "123123", "PROVIDER", "Provider", "One");
+
+            // 2) Categories
+            Category plumbing    = upsertCategory(cats, "Plumbing");
             Category electrician = upsertCategory(cats, "Electrician");
             upsertCategory(cats, "Cleaning");
             upsertCategory(cats, "IT Support");
 
-            User seeker = users.findByUsername("seeker1").orElseThrow();
-            User provider = users.findByUsername("provider1").orElseThrow();
+            // 3) Load users לפי email
+            User seeker   = users.findByEmailIgnoreCase("seeker@example.com").orElseThrow();
+            User provider = users.findByEmailIgnoreCase("provider@example.com").orElseThrow();
 
+            // 4) Sample requests
             if (requests.count() == 0) {
                 ServiceRequest r1 = new ServiceRequest();
                 r1.setTitle("Fix kitchen sink leak");
@@ -49,6 +53,7 @@ public class DataInitializer {
                 r2.setStatus(RequestStatus.OPEN);
                 requests.save(r2);
 
+                // Sample proposal
                 Proposal p = new Proposal();
                 p.setServiceRequest(r1);
                 p.setProvider(provider);
@@ -60,28 +65,43 @@ public class DataInitializer {
         };
     }
 
-    private void upsertUser(UserRepository users, PasswordEncoder enc,
-                            String username, String raw, String role) {
-        users.findByUsername(username).ifPresentOrElse(u -> {
-            if (!enc.matches(raw, u.getPassword()) || !role.equals(u.getRole())) {
-                u.setPassword(enc.encode(raw));
-                u.setRole(role);
-                users.save(u);
-            }
-        }, () -> {
-            User u = new User();
-            u.setUsername(username);
-            u.setPassword(enc.encode(raw));
+    /* ===== helpers ===== */
+
+    private void upsertUser(UserRepository users,
+                            PasswordEncoder enc,
+                            String emailRaw,
+                            String rawPassword,
+                            String role,
+                            String firstName,
+                            String lastName) {
+
+        final String email = emailRaw.trim().toLowerCase();
+
+        users.findByEmailIgnoreCase(email).ifPresentOrElse(u -> {
+            // קיים: ודא שכל השדות מעודכנים
+            u.setEmail(email);
+            u.setFirstName(firstName);
+            u.setLastName(lastName);
             u.setRole(role);
+            u.setPassword(enc.encode(rawPassword));
+            users.save(u);
+        }, () -> {
+            // חדש
+            User u = new User();
+            u.setEmail(email);
+            u.setFirstName(firstName);
+            u.setLastName(lastName);
+            u.setRole(role);
+            u.setPassword(enc.encode(rawPassword));
             users.save(u);
         });
     }
 
     private Category upsertCategory(CategoryRepository cats, String name) {
-        Optional<Category> existing = cats.findByNameIgnoreCase(name);
-        if (existing.isPresent()) return existing.get();
-        Category c = new Category();
-        c.setName(name);
-        return cats.save(c);
+        return cats.findByNameIgnoreCase(name).orElseGet(() -> {
+            Category c = new Category();
+            c.setName(name);
+            return cats.save(c);
+        });
     }
 }

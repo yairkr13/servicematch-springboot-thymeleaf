@@ -9,6 +9,9 @@
 <header th:replace="fragments/header :: header"></header>
 
 <h2>Browse Open Requests</h2>
+<p sec:authorize="hasRole('PROVIDER')">
+    <a th:href="@{/categories}">Manage Categories</a>
+</p>
 
 <form th:action="@{/browse}" method="get" style="margin:12px 0;">
     <label>Filter by category:</label>

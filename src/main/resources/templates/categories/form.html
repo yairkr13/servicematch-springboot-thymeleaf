@@ -1,41 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8"/>
-    <title th:text="${category.id} != null ? 'Edit Category' : 'New Category'">Category</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/><title>Category</title></head>
 <body>
-
 <header th:replace="fragments/header :: header"></header>
 
-<h2 th:text="${category.id} != null ? 'Edit Category' : 'New Category'">Category</h2>
-<p><a th:href="@{/categories}">« Back to List</a></p>
+<h2 th:text="${category.id} == null ? 'New Category' : 'Edit Category'">Category</h2>
 
-<!-- Create form -->
-<form th:if="${category.id} == null"
-      th:action="@{/categories}" th:object="${category}" method="post">
-    <div>
-        <label for="name">Name *</label><br/>
-        <input id="name" type="text" th:field="*{name}" required autofocus/>
-        <div style="color:#b00" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
-    </div>
-    <div style="margin-top:10px">
-        <button type="submit">Save</button>
-    </div>
-</form>
+<form th:action="${category.id} == null ? @{/categories} : @{'/categories/' + ${category.id}}"
+      th:object="${category}" method="post" style="max-width:400px">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
-<!-- Update form -->
-<form th:if="${category.id} != null"
-      th:action="@{/categories/{id}(id=${category.id})}" th:object="${category}" method="post">
-    <div>
-        <label for="name-edit">Name *</label><br/>
-        <input id="name-edit" type="text" th:field="*{name}" required autofocus/>
-        <div style="color:#b00" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+    <div style="margin-bottom:10px">
+        <label>Name</label><br/>
+        <input type="text" th:field="*{name}" required minlength="2" maxlength="60"/>
+        <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color:red"></div>
     </div>
-    <div style="margin-top:10px">
-        <button type="submit">Update</button>
-    </div>
+
+    <button type="submit">Save</button>
+    <a th:href="@{/categories}">Cancel</a>
 </form>
 
 </body>
