@@ -52,6 +52,18 @@ public class SeekerRequestsController {
         return "redirect:/requests/" + saved.getId();
     }
 
+    @PostMapping("/{id}/progress")
+    public String markInProgress(@PathVariable Long id, @AuthenticationPrincipal UserDetails user) {
+        requestService.inProgress(id, user.getUsername());
+        return "redirect:/requests/" + id;
+    }
+
+    @PostMapping("/{id}/reopen")
+    public String reopen(@PathVariable Long id, @AuthenticationPrincipal UserDetails user) {
+        requestService.reopen(id, user.getUsername());
+        return "redirect:/requests/" + id;
+    }
+
     @GetMapping("/{id}")
     public String view(@PathVariable Long id, @AuthenticationPrincipal UserDetails user, Model model) {
         ServiceRequest req = requestService.findByIdForOwner(id, user.getUsername());

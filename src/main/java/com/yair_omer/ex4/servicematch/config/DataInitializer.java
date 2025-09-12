@@ -29,11 +29,9 @@ public class DataInitializer {
             upsertCategory(cats, "Cleaning");
             upsertCategory(cats, "IT Support");
 
-            // מביאים את המשתמשים ששמנו
             User seeker = users.findByUsername("seeker1").orElseThrow();
             User provider = users.findByUsername("provider1").orElseThrow();
 
-            // אם אין עדיין בקשות – ניצור 2 בקשות של seeker1
             if (requests.count() == 0) {
                 ServiceRequest r1 = new ServiceRequest();
                 r1.setTitle("Fix kitchen sink leak");
@@ -51,7 +49,6 @@ public class DataInitializer {
                 r2.setStatus(RequestStatus.OPEN);
                 requests.save(r2);
 
-                // ההצעה הראשונה – מ-provider1 על r1
                 Proposal p = new Proposal();
                 p.setServiceRequest(r1);
                 p.setProvider(provider);

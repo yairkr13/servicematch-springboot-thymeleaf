@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Browse Requests</title>
+</head>
+<body>
+<header th:replace="fragments/header :: header"></header>
+
+<h2>Browse Open Requests</h2>
+
+<form th:action="@{/browse}" method="get" style="margin:12px 0;">
+    <label>Filter by category:</label>
+    <select name="cat">
+        <option th:value="${null}" th:selected="${selectedCat == null}">All</option>
+        <option th:each="c : ${categories}"
+                th:value="${c.id}"
+                th:text="${c.name}"
+                th:selected="${selectedCat != null and selectedCat == c.id}"></option>
+    </select>
+    <button type="submit">Apply</button>
+</form>
+
+<div th:if="${#lists.isEmpty(requests)}">
+    <p>No open requests.</p>
+</div>
+
+<table th:if="${!#lists.isEmpty(requests)}" border="1" cellpadding="6">
+    <thead>
+    <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Created</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${requests}">
+        <td th:text="${r.title}"></td>
+        <td th:text="${r.category != null ? r.category.name : '—'}"></td>
+        <td th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+        <td th:text="${r.status}"></td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

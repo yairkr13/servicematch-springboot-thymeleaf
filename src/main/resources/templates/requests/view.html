@@ -1,51 +1,65 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="UTF-8"/><title>Request</title></head>
 <body>
 <header th:replace="fragments/header :: header"></header>
 
-<h2 th:text="${req.title}">Request</h2>
+<p><a th:href="@{/requests}">« Back to My Requests</a></p>
 
-<p><b>Category:</b> <span th:text="${req.category.name}"></span></p>
-<p><b>Status:</b> <span th:text="${req.status}"></span></p>
-<p><b>Desired date:</b>
-    <span th:text="${req.desiredDate != null ? req.desiredDate : '-'}">-</span>
-</p>
-<p><b>Created:</b>
-    <span th:text="${#temporals.format(req.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
-</p>
+<h2 th:text="${req.title}">Title</h2>
+<p><b>Category:</b> <span th:text="${req.category != null ? req.category.name : '—'}">—</span></p>
+<p><b>Status:</b> <span th:text="${req.status}">OPEN</span></p>
+<p><b>Desired date:</b> <span th:text="${req.desiredDate} ?: '—'">—</span></p>
+<p><b>Created:</b> <span th:text="${#temporals.format(req.createdAt,'yyyy-MM-dd HH:mm')}">date</span></p>
 
 <h3>Description</h3>
 <p th:text="${req.description}"></p>
 
-<div sec:authorize="hasRole('SEEKER')">
-    <a th:href="@{|/requests/${req.id}/edit|}" th:if="${req.status.name() == 'OPEN'}">Edit</a>
+<!-- פעולות -->
+<div>
+    <!-- כש-OPEN: אפשר להתחיל תהליך / לערוך / לסגור / לבטל -->
+    <div th:if="${req.status.name() == 'OPEN'}">
+        <a th:href="@{|/requests/${req.id}/edit|}">Edit</a>
 
-    <form th:action="@{|/requests/${req.id}/close|}" method="post" style="display:inline"
-          th:if="${req.status.name() == 'OPEN'}">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        <button type="submit">Close</button>
-    </form>
+        <form th:action="@{|/requests/${req.id}/progress|}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Mark In Progress</button>
+        </form>
 
-    <form th:action="@{|/requests/${req.id}/cancel|}" method="post" style="display:inline"
-          th:if="${req.status.name() != 'CANCELLED'}">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-        <button type="submit">Cancel</button>
-    </form>
+        <form th:action="@{|/requests/${req.id}/close|}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Close</button>
+        </form>
+
+        <form th:action="@{|/requests/${req.id}/cancel|}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Cancel</button>
+        </form>
+    </div>
+
+    <!-- כש-IN_PROGRESS: אפשר לערוך / לסגור / לבטל -->
+    <div th:if="${req.status.name() == 'IN_PROGRESS'}">
+        <a th:href="@{|/requests/${req.id}/edit|}">Edit</a>
+
+        <form th:action="@{|/requests/${req.id}/close|}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Close</button>
+        </form>
+
+        <form th:action="@{|/requests/${req.id}/cancel|}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Cancel</button>
+        </form>
+    </div>
+
+    <!-- כש-CLOSED או CANCELLED: אפשר לפתוח מחדש -->
+    <div th:if="${req.status.name() == 'CLOSED' || req.status.name() == 'CANCELLED'}">
+        <form th:action="@{|/requests/${req.id}/reopen|}" method="post" style="display:inline">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Reopen</button>
+        </form>
+    </div>
 </div>
 
-<hr/>
-<h3>Proposals</h3>
-<div th:if="${#lists.isEmpty(req.proposals)}">No proposals yet.</div>
-<ul th:each="p : ${req.proposals}">
-    <li>
-        <b th:text="${p.provider.username}">provider</b> -
-        <span th:text="${p.status}"></span> -
-        <span th:text="${p.price}"></span>
-    </li>
-</ul>
-
-<p><a th:href="@{/requests}">« Back to My Requests</a></p>
 </body>
 </html>

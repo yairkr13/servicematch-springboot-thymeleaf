@@ -30,7 +30,7 @@
         <tbody>
         <tr th:each="r : ${requests}">
             <td th:text="${r.title}"></td>
-            <td th:text="${r.category.name}"></td>
+            <td th:text="${r.category != null ? r.category.name : '—'}"></td>
             <td th:text="${r.status}"></td>
             <td th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
             <td><a th:href="@{|/requests/${r.id}|}">View</a></td>

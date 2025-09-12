@@ -52,9 +52,22 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/login")              // GET /login
-                        .loginProcessingUrl("/login")     // POST /login
-                        .defaultSuccessUrl("/", true)     // לאחר התחברות - לדף הבית
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .successHandler((request, response, authentication) -> {
+                            var roles = authentication.getAuthorities().stream()
+                                    .map(a -> a.getAuthority())
+                                    .toList();
+                            if (roles.contains("ROLE_SEEKER")) {
+                                response.sendRedirect("/requests");
+                            } else if (roles.contains("ROLE_PROVIDER")) {
+                                response.sendRedirect("/browse");
+                            } else if (roles.contains("ROLE_ADMIN")) {
+                                response.sendRedirect("/admin");
+                            } else {
+                                response.sendRedirect("/");
+                            }
+                        })
                         .failureUrl("/login?error")
                         .permitAll()
                 )
