@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Profile - ServiceMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        .profile-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .card-header-custom {
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .profile-section {
+            padding: 1.5rem;
+        }
+        .profile-row {
+            margin-bottom: 1rem;
+        }
+        .profile-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+        .profile-value {
+            color: #6c757d;
+        }
+        .empty-value {
+            color: #adb5bd;
+            font-style: italic;
+        }
+        .role-badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        .role-seeker {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+        .role-provider {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+        }
+        .category-badge {
+            background-color: #6c757d;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 0.2rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<header th:replace="fragments/header :: header"></header>
+
+<div class="container mt-4">
+    <!-- Basic Information Card -->
+    <div class="profile-card">
+        <div class="card-header-custom bg-primary text-white">
+            <i class="bi bi-person me-2"></i>Basic Information
+        </div>
+        <div class="profile-section">
+            <!-- Profile Picture Section -->
+            <div class="row mb-4">
+                <div class="col-12 text-center">
+                    <div class="profile-picture-display">
+                        <img th:if="${profile != null and profile.profilePicturePath != null and !#strings.isEmpty(profile.profilePicturePath)}" 
+                             th:src="@{'/uploads/' + ${profile.profilePicturePath}}" 
+                             alt="Profile Picture" 
+                             class="rounded-circle img-thumbnail mb-3" 
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                        <div th:unless="${profile != null and profile.profilePicturePath != null and !#strings.isEmpty(profile.profilePicturePath)}" 
+                             class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mb-3 mx-auto" 
+                             style="width: 150px; height: 150px;">
+                            <i class="bi bi-person-fill text-white" style="font-size: 4rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 profile-row">
+                    <div class="profile-label">Full Name</div>
+                    <div class="profile-value" th:text="${user != null ? (user.firstName + ' ' + user.lastName) : 'Unknown'}">User Name</div>
+                </div>
+                <div class="col-md-6 profile-row">
+                    <div class="profile-label">Email Address</div>
+                    <div class="profile-value" th:text="${user != null ? user.email : 'Unknown'}">Email</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 profile-row">
+                    <div class="profile-label">Role</div>
+                    <span class="role-badge" 
+                          th:classappend="${user != null and user.role == 'SEEKER'} ? 'role-seeker' : 'role-provider'"
+                          th:text="${user != null ? user.role : 'Unknown'}">ROLE</span>
+                </div>
+                <div class="col-md-6 profile-row">
+                    <div class="profile-label">Phone Number</div>
+                    <div th:if="${profile != null and profile.phoneNumber != null}" 
+                         class="profile-value" th:text="${profile.phoneNumber}">Phone</div>
+                    <div th:unless="${profile != null and profile.phoneNumber != null}" 
+                         class="empty-value">Not provided</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Information Card (for all users) -->
+    <div class="profile-card">
+        <div class="card-header-custom bg-info text-white">
+            <i class="bi bi-person-gear me-2"></i>Professional Information
+        </div>
+        <div class="profile-section">
+            <div class="profile-row">
+                <div class="profile-label">Bio</div>
+                <div th:if="${profile != null and profile.bio != null}" 
+                     class="profile-value" th:text="${profile.bio}">Bio</div>
+                <div th:unless="${profile != null and profile.bio != null}" 
+                     class="empty-value">No bio provided</div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 profile-row">
+                    <div class="profile-label">Website</div>
+                    <div th:if="${profile != null and profile.website != null}">
+                        <a th:href="${profile.website}" target="_blank" class="profile-value text-decoration-none" th:text="${profile.website}">Website</a>
+                    </div>
+                    <div th:unless="${profile != null and profile.website != null}" 
+                         class="empty-value">Not provided</div>
+                </div>
+                <div class="col-md-6 profile-row">
+                    <div class="profile-label">Years of Experience</div>
+                    <div th:if="${profile != null and profile.yearsOfExperience != null}" 
+                         class="profile-value" th:text="${profile.yearsOfExperience + ' years'}">Experience</div>
+                    <div th:unless="${profile != null and profile.yearsOfExperience != null}" 
+                         class="empty-value">Not specified</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Provider-Specific Information Card -->
+    <div th:if="${user != null and user.role == 'PROVIDER'}" class="profile-card">
+        <div class="card-header-custom bg-success text-white">
+            <i class="bi bi-tools me-2"></i>Provider Information
+        </div>
+        <div class="profile-section">
+            <div class="profile-row">
+                <div class="profile-label">Skills</div>
+                <div th:if="${profile != null and profile.skills != null}" 
+                     class="profile-value" th:text="${profile.skills}">Skills</div>
+                <div th:unless="${profile != null and profile.skills != null}" 
+                     class="empty-value">No skills listed</div>
+            </div>
+            
+            <div class="profile-row">
+                <div class="profile-label">Specialized Categories</div>
+                <div th:if="${profile != null and profile.specializedCategories != null and !profile.specializedCategories.isEmpty()}">
+                    <div>
+                        <span th:each="category : ${profile.specializedCategories}" 
+                              th:if="${category != null and category.name != null}"
+                              class="category-badge" th:text="${category.name}">Category</span>
+                    </div>
+                </div>
+                <div th:unless="${profile != null and profile.specializedCategories != null and !profile.specializedCategories.isEmpty()}" 
+                     class="empty-value">No specialized categories selected</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Information Card (for seekers) -->
+    <div th:if="${user != null and user.role == 'SEEKER'}" class="profile-card">
+        <div class="card-header-custom bg-info text-white">
+            <i class="bi bi-person-check me-2"></i>Contact Information
+        </div>
+        <div class="profile-section">
+            <div class="profile-row">
+                <div class="profile-label">Location</div>
+                <div th:if="${profile != null and profile.location != null}" 
+                     class="profile-value" th:text="${profile.location}">Location</div>
+                <div th:unless="${profile != null and profile.location != null}" 
+                     class="empty-value">Not provided</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="profile-card">
+        <div class="profile-section text-center">
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <!-- Edit Profile Button -->
+                <a th:if="${isOwnProfile and currentUser != null and currentUser.role != 'ADMIN'}" 
+                   th:href="@{/profile/edit}" class="btn btn-primary">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                </a>
+                
+                <!-- Role-based Navigation -->
+                <a th:if="${currentUser != null and currentUser.role == 'PROVIDER'}" 
+                   th:href="@{/browse}" class="btn btn-outline-secondary">
+                    <i class="bi bi-search me-2"></i>Back to Browse
+                </a>
+                <a th:if="${currentUser != null and currentUser.role == 'SEEKER'}" 
+                   th:href="@{/leaderboard}" class="btn btn-outline-secondary">
+                    <i class="bi bi-trophy me-2"></i>Back to Leaderboard
+                </a>
+                <a th:if="${currentUser != null and currentUser.role == 'ADMIN'}" 
+                   th:href="@{/admin}" class="btn btn-outline-secondary">
+                    <i class="bi bi-gear me-2"></i>Back to Admin Panel
+                </a>
+                
+                <!-- Home Button -->
+                <a th:href="@{/}" class="btn btn-outline-info">
+                    <i class="bi bi-house me-2"></i>Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

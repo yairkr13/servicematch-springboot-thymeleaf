@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to PRO - ServiceMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        .success-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .success-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .pro-badge {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #333;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .feature-item {
+            padding: 1rem;
+            border-radius: 10px;
+            background: #f8f9fa;
+            margin-bottom: 1rem;
+        }
+
+        .btn-continue {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+        }
+
+        .btn-continue:hover {
+            background: linear-gradient(135deg, #5a6fd8, #6a4190);
+            color: white;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <header th:replace="fragments/header :: header"></header>
+
+    <div class="success-header text-center">
+        <div class="container">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill display-1"></i>
+            </div>
+            <h1 class="display-4 mb-3">Welcome to ServiceMatch PRO!</h1>
+            <p class="lead mb-4">Your account has been successfully upgraded</p>
+            <div class="pro-badge">
+                <i class="bi bi-star-fill me-2"></i>PRO USER
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Success Message -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="success-card card">
+                    <div class="card-body p-5 text-center">
+                        <h3 class="mb-4">🎉 Congratulations, <span th:text="${user.firstName}">User</span>!</h3>
+                        <p class="lead text-muted mb-4">
+                            You now have access to AI-powered descriptions and unlimited requests. Here's what you can do now:
+                        </p>
+
+                        <div class="row g-3 mb-5 justify-content-center">
+                            <div class="col-md-6">
+                                <div class="feature-item">
+                                    <i class="bi bi-magic text-warning fs-3 mb-2"></i>
+                                    <h6>AI Description Generator</h6>
+                                    <small class="text-muted">Use the AI button to automatically create your request descriptions</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="feature-item">
+                                    <i class="bi bi-infinity text-warning fs-3 mb-2"></i>
+                                    <h6>Unlimited Requests</h6>
+                                    <small class="text-muted">Post as many service requests as you want, no more limits</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+                            <a th:href="@{/}" class="btn btn-continue btn-lg">
+                                <i class="bi bi-house-fill me-2"></i>Go to Dashboard
+                            </a>
+                            <a th:href="@{/requests/new}" class="btn btn-outline-primary btn-lg">
+                                <i class="bi bi-plus-circle me-2"></i>Create Request with AI
+                            </a>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-top">
+                            <h5 class="mb-3">Need Help Getting Started?</h5>
+                            <p class="text-muted mb-3">
+                                Start using the AI description generator and create unlimited requests to get the most out of your PRO upgrade.
+                            </p>
+                            <a th:href="@{/requests/new}" class="btn btn-outline-secondary">
+                                <i class="bi bi-magic me-2"></i>Try AI Description Generator
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h6 class="card-title">
+                            <i class="bi bi-info-circle me-2"></i>Important Information
+                        </h6>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2">
+                                <i class="bi bi-check text-success me-2"></i>
+                                AI description generator is now active and ready to use
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check text-success me-2"></i>
+                                You can now create unlimited service requests
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check text-success me-2"></i>
+                                You'll be billed $9.99 monthly until you cancel
+                            </li>
+                            <li class="mb-0">
+                                <i class="bi bi-check text-success me-2"></i>
+                                30-day money-back guarantee if you're not satisfied
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

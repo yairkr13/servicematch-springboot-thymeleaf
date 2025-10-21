@@ -28,7 +28,7 @@ public class ProposalController {
     public String mine(Authentication auth, Model model) {
         User me = users.findByEmailIgnoreCase(auth.getName()).orElseThrow();
         model.addAttribute("items", proposals.findAllByProviderOrderByCreatedAtDesc(me));
-        return "proposals/list";
+        return "proposals/proposalsList";
     }
 
     /** טופס יצירת הצעה חדשה עבור בקשה */
@@ -37,7 +37,7 @@ public class ProposalController {
         ServiceRequest req = requests.findById(requestId).orElseThrow();
         model.addAttribute("req", req);
         model.addAttribute("proposal", new Proposal());
-        return "proposals/form";
+        return "proposals/proposalsForm";
     }
 
     /** שליחת הצעה */

@@ -4,6 +4,7 @@ import com.yair_omer.ex4.servicematch.dto.RegisterDTO;
 import com.yair_omer.ex4.servicematch.model.User;
 import com.yair_omer.ex4.servicematch.repo.UserRepository;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,6 +20,14 @@ public class AuthController {
     public AuthController(UserRepository users, PasswordEncoder encoder) {
         this.users = users;
         this.encoder = encoder;
+    }
+
+    @GetMapping("/login")
+    public String login(Authentication auth) {
+        if (auth != null && auth.isAuthenticated()) {
+            return "redirect:/";
+        }
+        return "auth/login";
     }
 
     @GetMapping("/register")
@@ -41,7 +50,13 @@ public class AuthController {
 
         String email = dto.getEmail().trim().toLowerCase();
         if (users.existsByEmailIgnoreCase(email)) {
-            binding.rejectValue("email", "email.used", "Email already registered");
+            // Check if the existing user is banned
+            var existingUser = users.findByEmailIgnoreCase(email);
+            if (existingUser.isPresent() && existingUser.get().getBanned() != null && existingUser.get().getBanned()) {
+                binding.rejectValue("email", "email.banned", "This email address is banned and cannot be used for registration");
+            } else {
+                binding.rejectValue("email", "email.used", "Email already registered");
+            }
             return "auth/register";
         }
 

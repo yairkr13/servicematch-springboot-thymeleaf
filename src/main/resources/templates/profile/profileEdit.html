@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Edit Profile - ServiceMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <header th:replace="fragments/header :: header"></header>
+
+    <div class="profile-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0">       
+                        <i class="bi bi-pencil-square me-3"></i>
+                        Edit Profile
+                    </h1>
+                    <p class="mb-0 mt-2 opacity-75">Update your personal information and preferences</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a th:href="@{/profile}" class="btn btn-light">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Success Message -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Error Message -->
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="form-card">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Profile</h4>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/profile/edit}" th:object="${profileDto}" method="post">
+
+                                <!-- PROFILE PICTURE SECTION -->
+                                <div class="mb-4">
+                                    <h5 class="text-primary mb-3">
+                                        <i class="bi bi-camera me-2"></i>Profile Picture
+                                    </h5>
+                                    
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3 text-center">
+                                            <div class="profile-picture-preview mb-3">
+                                                <img th:if="${profile != null and profile.profilePicturePath != null and !#strings.isEmpty(profile.profilePicturePath)}" 
+                                                     th:src="@{'/uploads/' + ${profile.profilePicturePath}}" 
+                                                     alt="Profile Picture" 
+                                                     class="rounded-circle img-thumbnail" 
+                                                     style="width: 120px; height: 120px; object-fit: cover;">
+                                                <div th:unless="${profile != null and profile.profilePicturePath != null and !#strings.isEmpty(profile.profilePicturePath)}" 
+                                                     class="rounded-circle bg-secondary d-flex align-items-center justify-content-center" 
+                                                     style="width: 120px; height: 120px; margin: 0 auto;">
+                                                    <i class="bi bi-person-fill text-white" style="font-size: 3rem;"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-9">
+                                            <div class="mb-3">
+                                                <label for="profilePictureFile" class="form-label">
+                                                    <i class="bi bi-upload me-2"></i>Upload New Picture
+                                                </label>
+                                                <input type="file" class="form-control" id="profilePictureFile" 
+                                                       accept="image/jpeg,image/png,image/gif" 
+                                                       onchange="previewImage(this)">
+                                                <div class="form-text">
+                                                    Maximum file size: 2MB. Allowed formats: JPEG, PNG, GIF
+                                                </div>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-primary btn-sm" onclick="uploadProfilePicture()">
+                                                    <i class="bi bi-upload me-1"></i>Upload
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                        th:if="${profile != null and profile.profilePicturePath != null and !#strings.isEmpty(profile.profilePicturePath)}" 
+                                                        onclick="deleteProfilePicture()">
+                                                    <i class="bi bi-trash me-1"></i>Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <!-- SEEKER PROFILE FIELDS -->
+                                <div th:if="${user.role == 'SEEKER'}">
+                                    <h5 class="text-primary mb-4">
+                                        <i class="bi bi-person-check me-2"></i>Seeker Profile
+                                    </h5>
+
+                                    <!-- Phone Number -->
+                                    <div class="mb-4">
+                                        <label for="seekerPhoneNumber" class="form-label">
+                                            <i class="bi bi-telephone me-2"></i>Phone Number <span
+                                                class="text-muted">(Optional)</span>
+                                        </label>
+                                        <input type="tel" class="form-control" id="seekerPhoneNumber"
+                                            th:field="*{phoneNumber}" placeholder="+972-52-4306938"
+                                            maxlength="100">
+                                        <div class="form-text">Must be 5-15 digits and can include + and - symbols. Example: +972-52-4306938
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('phoneNumber')}" class="text-danger">
+                                            <small th:errors="*{phoneNumber}"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Address -->
+                                    <div class="mb-4">
+                                        <label for="seekerLocation" class="form-label">
+                                            <i class="bi bi-geo-alt me-2"></i>Address <span
+                                                class="text-muted">(Optional)</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="seekerLocation"
+                                            th:field="*{location}" placeholder="123 Main Street, Apt 4B"
+                                            maxlength="200">
+                                        <div class="form-text">Must be at least 3 characters. Can include English letters, numbers, and common symbols.</div>
+                                        <div th:if="${#fields.hasErrors('location')}" class="text-danger">
+                                            <small th:errors="*{location}"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- PROVIDER PROFILE FIELDS -->
+                                <div th:if="${user.role == 'PROVIDER'}">
+                                    <h5 class="text-success mb-4">
+                                        <i class="bi bi-person-gear me-2"></i>Provider Profile
+                                    </h5>
+
+                                    <!-- Phone Number -->
+                                    <div class="mb-4">
+                                        <label for="providerPhoneNumber" class="form-label">
+                                            <i class="bi bi-telephone me-2"></i>Phone Number <span
+                                                class="text-muted">(Optional)</span>
+                                        </label>
+                                        <input type="tel" class="form-control" id="providerPhoneNumber"
+                                            th:field="*{phoneNumber}" placeholder="+972-52-4306938"
+                                            maxlength="100">
+                                        <div class="form-text">Must be 5-15 digits and can include + and - symbols. Example: +972-52-4306938</div>
+                                        <div th:if="${#fields.hasErrors('phoneNumber')}" class="text-danger">
+                                            <small th:errors="*{phoneNumber}"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bio -->
+                                    <div class="mb-4">
+                                        <label for="bio" class="form-label">
+                                            <i class="bi bi-card-text me-2"></i>Bio <span class="text-muted">(Optional
+                                                but recommended)</span>
+                                        </label>
+                                        <textarea class="form-control" id="bio" th:field="*{bio}" rows="4"
+                                            placeholder="Tell potential clients about your background, experience, and what makes you unique..."
+                                            maxlength="1000"></textarea>
+                                        <div class="form-text">Describe your professional background and what sets you
+                                            apart. <span id="bioCount">0/1000</span></div>
+                                        <div th:if="${#fields.hasErrors('bio')}" class="text-danger">
+                                            <small th:errors="*{bio}"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Website -->
+                                    <div class="mb-4">
+                                        <label for="website" class="form-label">
+                                            <i class="bi bi-globe me-2"></i>Website <span class="text-muted">(Optional
+                                                but recommended)</span>
+                                        </label>
+                                        <input type="url" class="form-control" id="website" th:field="*{website}"
+                                            placeholder="https://yourwebsite.com" maxlength="200">
+                                        <div class="form-text">Your professional website or portfolio.</div>
+                                        <div th:if="${#fields.hasErrors('website')}" class="text-danger">
+                                            <small th:errors="*{website}"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Years of Experience -->
+                                    <div class="mb-4">
+                                        <label for="yearsOfExperience" class="form-label">
+                                            <i class="bi bi-award me-2"></i>Years of Experience <span
+                                                class="text-muted">(Optional but recommended)</span>
+                                        </label>
+                                        <input type="number" class="form-control" id="yearsOfExperience"
+                                            th:field="*{yearsOfExperience}" min="0" max="50" placeholder="5">
+                                        <div class="form-text">How many years of professional experience do you have?
+                                        </div>
+                                        <div th:if="${#fields.hasErrors('yearsOfExperience')}" class="text-danger">
+                                            <small th:errors="*{yearsOfExperience}"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Skills -->
+                                    <div class="mb-4">
+                                        <label for="skills" class="form-label">
+                                            <i class="bi bi-tools me-2"></i>Skills <span
+                                                class="text-muted">(Optional)</span>
+                                        </label>
+                                        <textarea class="form-control" id="skills" th:field="*{skills}" rows="3"
+                                            placeholder="JavaScript, React, Node.js, Database Design, Project Management..."
+                                            maxlength="500"></textarea>
+                                        <div class="form-text">List your key skills separated by commas. <span id="skillsCount">0/500</span></div>
+                                        <div th:if="${#fields.hasErrors('skills')}" class="text-danger">
+                                            <small th:errors="*{skills}"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Specialized Categories -->
+                                    <div class="mb-4">
+                                        <label class="form-label">
+                                            <i class="bi bi-tags me-2"></i>Specialized Categories <span
+                                                class="text-muted">(Optional)</span>
+                                        </label>
+                                        <div class="row">
+                                            <div th:each="category : ${categories}" class="col-md-6 mb-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox"
+                                                        th:field="*{specializedCategoryIds}" th:value="${category.id}"
+                                                        th:id="'category_' + ${category.id}">
+                                                    <label class="form-check-label"
+                                                        th:for="'category_' + ${category.id}"
+                                                        th:text="${category.name}">Category Name</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-text">Select the categories you specialize in to attract
+                                            relevant clients.</div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between mt-4">
+                                    <a th:href="@{/profile}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="bi bi-arrow-left me-2"></i>Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-check-circle me-2"></i>Save Profile
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Character counting for bio field
+        const bioField = document.getElementById('bio');
+        const bioCount = document.getElementById('bioCount');
+        
+        if (bioField && bioCount) {
+            function updateBioCount() {
+                const length = bioField.value.length;
+                bioCount.textContent = length + '/1000';
+                if (length > 1000) {
+                    bioCount.style.color = 'red';
+                } else if (length > 900) {
+                    bioCount.style.color = 'orange';
+                } else {
+                    bioCount.style.color = 'inherit';
+                }
+            }
+            
+            bioField.addEventListener('input', updateBioCount);
+            updateBioCount(); // Initialize count
+        }
+        
+        // Character counting for skills field
+        const skillsField = document.getElementById('skills');
+        const skillsCount = document.getElementById('skillsCount');
+        
+        if (skillsField && skillsCount) {
+            function updateSkillsCount() {
+                const length = skillsField.value.length;
+                skillsCount.textContent = length + '/500';
+                if (length > 500) {
+                    skillsCount.style.color = 'red';
+                } else if (length > 450) {
+                    skillsCount.style.color = 'orange';
+                } else {
+                    skillsCount.style.color = 'inherit';
+                }
+            }
+            
+            skillsField.addEventListener('input', updateSkillsCount);
+            updateSkillsCount(); // Initialize count
+        }
+        
+        // Phone number validation for Seeker
+        const seekerPhoneField = document.getElementById('seekerPhoneNumber');
+        if (seekerPhoneField) {
+            seekerPhoneField.addEventListener('input', function() {
+                const value = this.value.trim();
+                if (value.length === 0) {
+                    this.setCustomValidity('');
+                    return;
+                }
+                
+                // Check pattern: 5-15 digits with optional + and - symbols
+                const phonePattern = /^[+]?[0-9\-]{5,15}$/;
+                const digitCount = value.replace(/[+\-]/g, '').length;
+                
+                if (!phonePattern.test(value)) {
+                    this.setCustomValidity('Phone number can only contain digits, + and - symbols');
+                } else if (digitCount < 5 || digitCount > 15) {
+                    this.setCustomValidity('Phone number must contain 5-15 digits');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+        
+        // Phone number validation for Provider
+        const providerPhoneField = document.getElementById('providerPhoneNumber');
+        if (providerPhoneField) {
+            providerPhoneField.addEventListener('input', function() {
+                const value = this.value.trim();
+                if (value.length === 0) {
+                    this.setCustomValidity('');
+                    return;
+                }
+                
+                // Check pattern: 5-15 digits with optional + and - symbols
+                const phonePattern = /^[+]?[0-9\-]{5,15}$/;
+                const digitCount = value.replace(/[+\-]/g, '').length;
+                
+                if (!phonePattern.test(value)) {
+                    this.setCustomValidity('Phone number can only contain digits, + and - symbols');
+                } else if (digitCount < 5 || digitCount > 15) {
+                    this.setCustomValidity('Phone number must contain 5-15 digits');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+        
+        // Address validation for Seeker
+        const seekerLocationField = document.getElementById('seekerLocation');
+        if (seekerLocationField) {
+            seekerLocationField.addEventListener('input', function() {
+                const value = this.value.trim();
+                if (value.length === 0) {
+                    this.setCustomValidity('');
+                    return;
+                }
+                
+                // Check pattern: English letters, numbers, spaces, and common symbols
+                const addressPattern = /^[a-zA-Z0-9\s\-,\.#]*$/;
+                
+                if (value.length > 0 && value.length < 3) {
+                    this.setCustomValidity('Address must be at least 3 characters long');
+                } else if (!addressPattern.test(value)) {
+                    this.setCustomValidity('Address can only contain English letters, numbers, spaces, and symbols (-, , . #)');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+        
+        // Form validation before submit
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                console.log('Form submission started');
+                let hasErrors = false;
+                
+                // Check bio length
+                if (bioField && bioField.value.length > 1000) {
+                    alert('Bio cannot exceed 1000 characters.');
+                    hasErrors = true;
+                }
+                
+                // Check skills length
+                if (skillsField && skillsField.value.length > 500) {
+                    alert('Skills cannot exceed 500 characters.');
+                    hasErrors = true;
+                }
+                
+                // Check Seeker phone number format
+                if (seekerPhoneField && seekerPhoneField.value.trim()) {
+                    const phoneValue = seekerPhoneField.value.trim();
+                    const phonePattern = /^[+]?[0-9\-]{5,15}$/;
+                    const digitCount = phoneValue.replace(/[+\-]/g, '').length;
+                    
+                    if (!phonePattern.test(phoneValue) || digitCount < 5 || digitCount > 15) {
+                        alert('Phone number must be 5-15 digits and can only contain +, -, and numbers.');
+                        hasErrors = true;
+                    }
+                }
+                
+                // Check Provider phone number format
+                if (providerPhoneField && providerPhoneField.value.trim()) {
+                    const phoneValue = providerPhoneField.value.trim();
+                    const phonePattern = /^[+]?[0-9\-]{5,15}$/;
+                    const digitCount = phoneValue.replace(/[+\-]/g, '').length;
+                    
+                    if (!phonePattern.test(phoneValue) || digitCount < 5 || digitCount > 15) {
+                        alert('Phone number must be 5-15 digits and can only contain +, -, and numbers.');
+                        hasErrors = true;
+                    }
+                }
+                
+                // Check Seeker address format (only if not empty)
+                if (seekerLocationField && seekerLocationField.value.trim()) {
+                    const addressValue = seekerLocationField.value.trim();
+                    const addressPattern = /^[a-zA-Z0-9\s\-,\.#]*$/;
+                    
+                    if (addressValue.length > 0 && addressValue.length < 3) {
+                        alert('Address must be at least 3 characters long.');
+                        hasErrors = true;
+                    } else if (!addressPattern.test(addressValue)) {
+                        alert('Address can only contain English letters, numbers, spaces, and symbols (-, , . #).');
+                        hasErrors = true;
+                    }
+                }
+                
+                if (hasErrors) {
+                    console.log('Form validation failed, preventing submission');
+                    e.preventDefault();
+                } else {
+                    console.log('Form validation passed, submitting...');
+                    // Show loading indicator
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Saving...';
+                    }
+                }
+            });
+        }
+
+        // Profile picture functions
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.querySelector('.profile-picture-preview img, .profile-picture-preview div');
+                    if (preview.tagName === 'IMG') {
+                        preview.src = e.target.result;
+                    } else {
+                        // Replace placeholder div with img
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.alt = 'Profile Picture';
+                        img.className = 'rounded-circle img-thumbnail';
+                        img.style.cssText = 'width: 120px; height: 120px; object-fit: cover;';
+                        preview.parentNode.replaceChild(img, preview);
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function uploadProfilePicture() {
+            const fileInput = document.getElementById('profilePictureFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Get CSRF token from meta tags
+            const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+            const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+            fetch('/profile/picture', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    [header]: token
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Clear the file input
+                    fileInput.value = '';
+                    
+                    // Show success message
+                    showSuccessMessage('Profile picture updated successfully!');
+                    
+                    // Update the remove button visibility if it wasn't there before
+                    const removeButton = document.querySelector('button[onclick="deleteProfilePicture()"]');
+                    if (!removeButton) {
+                        const uploadButton = document.querySelector('button[onclick="uploadProfilePicture()"]');
+                        const newRemoveButton = document.createElement('button');
+                        newRemoveButton.type = 'button';
+                        newRemoveButton.className = 'btn btn-outline-danger btn-sm';
+                        newRemoveButton.onclick = deleteProfilePicture;
+                        newRemoveButton.innerHTML = '<i class="bi bi-trash me-1"></i>Remove';
+                        uploadButton.parentNode.appendChild(newRemoveButton);
+                    }
+                } else {
+                    return response.text().then(text => {
+                        throw new Error(text || 'Upload failed');
+                    });
+                }
+            })
+            .catch(error => {
+                alert('Error uploading image: ' + error.message);
+            });
+        }
+
+        function deleteProfilePicture() {
+            if (!confirm('Are you sure you want to remove your profile picture?')) {
+                return;
+            }
+
+            // Get CSRF token from meta tags
+            const token = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+            const header = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+            fetch('/profile/picture', {
+                method: 'DELETE',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    [header]: token
+                }
+            })
+            .then(response => response.text())
+            .then(message => {
+                if (message.includes('successfully')) {
+                    // Update the preview to show default avatar
+                    const preview = document.querySelector('.profile-picture-preview img');
+                    if (preview) {
+                        const defaultDiv = document.createElement('div');
+                        defaultDiv.className = 'rounded-circle bg-secondary d-flex align-items-center justify-content-center';
+                        defaultDiv.style.cssText = 'width: 120px; height: 120px; margin: 0 auto;';
+                        defaultDiv.innerHTML = '<i class="bi bi-person-fill text-white" style="font-size: 3rem;"></i>';
+                        preview.parentNode.replaceChild(defaultDiv, preview);
+                    }
+                    
+                    // Hide the remove button
+                    const removeButton = document.querySelector('button[onclick="deleteProfilePicture()"]');
+                    if (removeButton) {
+                        removeButton.style.display = 'none';
+                    }
+                    
+                    // Show success message
+                    showSuccessMessage('Profile picture removed successfully!');
+                } else {
+                    alert('Error: ' + message);
+                }
+            })
+            .catch(error => {
+                alert('Error removing image: ' + error.message);
+            });
+        }
+
+        function showSuccessMessage(message) {
+            // Remove any existing success messages
+            const existingAlert = document.querySelector('.alert-success');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // Create new success alert
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible fade show';
+            alertDiv.setAttribute('role', 'alert');
+            alertDiv.innerHTML = `
+                <i class="bi bi-check-circle me-2"></i>
+                <span>${message}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // Insert at the top of the form container
+            const formContainer = document.querySelector('.col-lg-8');
+            formContainer.insertBefore(alertDiv, formContainer.firstChild);
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+
+</html>

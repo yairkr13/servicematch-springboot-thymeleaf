@@ -1,6 +1,7 @@
 package com.yair_omer.ex4.servicematch.service;
 
 import com.yair_omer.ex4.servicematch.dto.ServiceRequestDTO;
+import com.yair_omer.ex4.servicematch.exception.RequestLimitExceededException;
 import com.yair_omer.ex4.servicematch.model.Category;
 import com.yair_omer.ex4.servicematch.model.RequestStatus;
 import com.yair_omer.ex4.servicematch.model.ServiceRequest;
@@ -11,6 +12,7 @@ import com.yair_omer.ex4.servicematch.repo.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -50,6 +52,14 @@ public class ServiceRequestService {
     public ServiceRequest create(String email, ServiceRequestDTO dto) {
         User seeker = userRepo.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        // Check request limit for non-Pro users
+        if (!Boolean.TRUE.equals(seeker.getIsPro())) {
+            long activeRequestCount = countActiveRequests(email);
+            if (activeRequestCount >= 2) {
+                throw new RequestLimitExceededException("Non-Pro users can have a maximum of 2 active requests. Upgrade to PRO for unlimited requests.");
+            }
+        }
 
         Category category = categoryRepo.findById(dto.getCategoryId())
                 .orElseThrow(() -> new IllegalArgumentException("Category not found"));
@@ -109,5 +119,40 @@ public class ServiceRequestService {
             throw new IllegalStateException("Only CLOSED or CANCELLED requests can be reopened");
         }
         req.setStatus(RequestStatus.OPEN);
+    }
+
+    @Transactional public void delete(Long id, String email) {
+        ServiceRequest req = findByIdForOwner(id, email);
+        
+        // Only allow deletion of OPEN or CANCELLED requests to prevent data integrity issues
+        if (req.getStatus() != RequestStatus.OPEN && req.getStatus() != RequestStatus.CANCELLED) {
+            throw new IllegalStateException("Only OPEN or CANCELLED requests can be deleted");
+        }
+        
+        requestRepo.delete(req);
+    }
+
+    /* Count active requests for a user (OPEN and IN_PROGRESS count toward limit) */
+    @Transactional(readOnly = true)
+    public long countActiveRequests(String email) {
+        List<RequestStatus> activeStatuses = Arrays.asList(RequestStatus.OPEN, RequestStatus.IN_PROGRESS);
+        return requestRepo.countActiveRequestsByEmail(email, activeStatuses);
+    }
+
+    /* Check if user can create new request (for UI logic) */
+    @Transactional(readOnly = true)
+    public boolean canCreateNewRequest(String email) {
+        User user = userRepo.findByEmailIgnoreCase(email).orElse(null);
+        if (user == null) {
+            return false;
+        }
+        
+        // Pro users can always create requests
+        if (Boolean.TRUE.equals(user.getIsPro())) {
+            return true;
+        }
+        
+        // Non-Pro users are limited to 2 active requests
+        return countActiveRequests(email) < 2;
     }
 }

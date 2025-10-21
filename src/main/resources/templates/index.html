@@ -1,13 +1,233 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <head>
     <meta charset="UTF-8" />
-    <title>ServiceMatch</title>
+    <title>ServiceMatch - Connect with Trusted Service Providers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
-<body>
-<header th:replace="fragments/header :: header"></header>
 
-<h1>ServiceMatch - DevTools Test</h1>
-<p>The application is running and connected to MySQL.</p>
+<body>
+    <header th:replace="fragments/header :: header"></header>
+
+    <!-- Auto-redirect admin users to admin panel -->
+    <script th:if="${redirectToAdmin}">
+        window.location.href = '/admin';
+    </script>
+
+    <!-- Admin Home Page -->
+    <div th:if="${isAdmin}" class="container mt-4">
+        <div class="row">
+            <div class="col-md-10 mx-auto">
+                <div class="text-center mb-5">
+                    <h1 class="display-4 mb-4">
+                        <i class="fas fa-shield-alt text-primary"></i> Admin Dashboard
+                    </h1>
+                    <p class="lead">Manage your ServiceMatch platform</p>
+                </div>
+
+                <!-- Admin Quick Actions -->
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-users fa-3x text-primary"></i>
+                                </div>
+                                <h5 class="card-title">All Users</h5>
+                                <p class="card-text">View and manage all registered users in the system</p>
+                                <a href="/admin/users" class="btn btn-primary">
+                                    <i class="fas fa-users me-2"></i>View All Users
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-user-check fa-3x text-info"></i>
+                                </div>
+                                <h5 class="card-title">Service Seekers</h5>
+                                <p class="card-text">Manage users who are looking for services</p>
+                                <a href="/admin/users?role=SEEKER" class="btn btn-info">
+                                    <i class="fas fa-user-check me-2"></i>View Seekers
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-user-cog fa-3x text-success"></i>
+                                </div>
+                                <h5 class="card-title">Service Providers</h5>
+                                <p class="card-text">Manage users who offer services</p>
+                                <a href="/admin/users?role=PROVIDER" class="btn btn-success">
+                                    <i class="fas fa-user-cog me-2"></i>View Providers
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Admin Actions -->
+                <div class="row mt-4">
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-cogs fa-2x text-secondary"></i>
+                                </div>
+                                <h5 class="card-title">Full Admin Panel</h5>
+                                <p class="card-text">Access the complete admin panel with statistics and advanced
+                                    management tools</p>
+                                <a href="/admin" class="btn btn-secondary">
+                                    <i class="fas fa-cogs me-2"></i>Open Admin Panel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-tags fa-2x text-warning"></i>
+                                </div>
+                                <h5 class="card-title">Categories</h5>
+                                <p class="card-text">Manage service categories and organize the platform structure</p>
+                                <a href="/categories" class="btn btn-warning">
+                                    <i class="fas fa-tags me-2"></i>Manage Categories
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Regular Home Page for Non-Admin Users -->
+    <div th:unless="${isAdmin}" class="container mt-4">
+        <div class="row">
+            <div class="col-md-8 mx-auto text-center">
+                <h1 class="display-4 mb-4">
+                    <i class="fas fa-handshake text-primary"></i> ServiceMatch
+                </h1>
+                <p class="lead">Connect with trusted service providers and build lasting professional relationships</p>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-md-4 text-center mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="fas fa-user-circle fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Rich Profiles</h5>
+                        <p class="card-text">Create detailed profiles with skills, experience, and specializations to
+                            showcase your expertise.</p>
+                        <a th:href="@{/profile}" sec:authorize="isAuthenticated()" class="btn btn-outline-primary">View
+                            My Profile</a>
+                        <a th:href="@{/register}" sec:authorize="isAnonymous()" class="btn btn-outline-primary">Get
+                            Started</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 text-center mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Rating System</h5>
+                        <p class="card-text">Build trust through detailed ratings and reviews from real clients and
+                            service providers.</p>
+                        <a th:href="@{/browse}" sec:authorize="hasRole('PROVIDER')"
+                            class="btn btn-outline-warning">Browse Requests</a>
+                        <a th:href="@{/requests}" sec:authorize="hasRole('SEEKER')" class="btn btn-outline-warning">My
+                            Requests</a>
+                        <a th:href="@{/login}" sec:authorize="isAnonymous()" class="btn btn-outline-warning">Login</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 text-center mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Performance Tracking</h5>
+                        <p class="card-text">Track your success with detailed statistics on completion rates, response
+                            times, and client satisfaction.</p>
+                        <a th:href="@{/profile}" sec:authorize="hasRole('PROVIDER')"
+                            class="btn btn-outline-success">View Stats</a>
+                        <a th:href="@{/register}" sec:authorize="isAnonymous()" class="btn btn-outline-success">Join
+                            Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- PRO Upgrade Invitation for Seekers -->
+        <div sec:authorize="hasRole('SEEKER')" th:if="${user != null and !user.isPro}" class="row mt-5">
+            <div class="col-md-8 mx-auto">
+                <div class="card border-warning bg-gradient" style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-star fa-3x text-warning"></i>
+                        </div>
+                        <h4 class="card-title text-dark">
+                            <i class="fas fa-crown text-warning me-2"></i>Upgrade to PRO
+                        </h4>
+                        <p class="card-text text-dark mb-4">
+                            Get AI-powered description generation and unlimited requests to create better service requests faster!
+                        </p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a th:href="@{/pro/upgrade}" class="btn btn-warning btn-lg">
+                                <i class="fas fa-rocket me-2"></i>Upgrade Now - $9.99/month
+                            </a>
+                            <button class="btn btn-outline-secondary" onclick="this.parentElement.parentElement.parentElement.parentElement.style.display='none'">
+                                <i class="fas fa-times me-2"></i>Maybe Later
+                            </button>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                30-day money-back guarantee • Cancel anytime
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action for Anonymous Users -->
+        <div sec:authorize="isAnonymous()" class="row mt-5">
+            <div class="col-md-6 mx-auto text-center">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">Ready to Get Started?</h5>
+                        <p class="card-text">Join ServiceMatch today and connect with trusted professionals in your
+                            area.</p>
+                        <a th:href="@{/register}" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-user-plus"></i> Sign Up
+                        </a>
+                        <a th:href="@{/login}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

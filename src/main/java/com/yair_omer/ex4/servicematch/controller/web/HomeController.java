@@ -19,7 +19,14 @@ public class HomeController {
     @GetMapping("/")
     public String home(Authentication auth, Model model) {
         if (auth != null && auth.isAuthenticated()) {
-            users.findByEmailIgnoreCase(auth.getName()).ifPresent(u -> model.addAttribute("currentUser", u));
+            users.findByEmailIgnoreCase(auth.getName()).ifPresent(u -> {
+                model.addAttribute("currentUser", u);
+                model.addAttribute("user", u); // For PRO upgrade check
+                // Set admin flag for template
+                if ("ADMIN".equals(u.getRole())) {
+                    model.addAttribute("isAdmin", true);
+                }
+            });
         }
         return "index";
     }

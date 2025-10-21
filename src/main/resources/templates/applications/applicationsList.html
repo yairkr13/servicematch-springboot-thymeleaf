@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Applications - ServiceMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <style>
+        .applications-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .application-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+            margin-bottom: 1.5rem;
+        }
+
+        .application-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d1edff;
+            color: #0c5460;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <header th:replace="fragments/header :: header"></header>
+
+    <div class="applications-header">
+        <div class="container">
+            <h1 class="mb-0"><i class="bi bi-people me-3"></i>Applications for Request</h1>
+            <p class="mb-0 mt-2 opacity-75">Review and manage provider applications</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div th:if="${#lists.isEmpty(applications)}" class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h3 class="mt-3">No Applications Yet</h3>
+            <p class="text-muted">No providers have applied to this request yet.</p>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(applications)}">
+            <div class="row">
+                <div class="col-12">
+                    <div th:each="app : ${applications}" class="application-card">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h5 class="card-title mb-2">
+                                            <span
+                                                th:text="${app.provider.firstName + ' ' + app.provider.lastName}">Provider
+                                                Name</span>
+                                        </h5>
+                                        <p class="text-muted mb-2" th:text="${app.provider.email}">provider@email.com
+                                        </p>
+                                        <div th:if="${app.message}" class="mb-2">
+                                            <strong>Message:</strong>
+                                            <p class="mb-0" th:text="${app.message}">Application message</p>
+                                        </div>
+                                        <small class="text-muted">
+                                            Applied: <span
+                                                th:text="${#temporals.format(app.appliedAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                        </small>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <div class="mb-3">
+                                            <span
+                                                th:class="'status-badge status-' + ${#strings.toLowerCase(app.status)}"
+                                                th:text="${app.status}">Status</span>
+                                        </div>
+                                        <!-- View Profile Button (always visible) -->
+                                        <div class="mb-2">
+                                            <a th:href="@{'/profile/' + ${app.provider.id}}"
+                                                class="btn btn-outline-info btn-sm">
+                                                <i class="bi bi-person me-1"></i>View Profile
+                                            </a>
+                                        </div>
+
+                                        <!-- Approve/Reject Buttons (only for pending applications) -->
+                                        <div th:if="${app.status.name() == 'PENDING'}" class="btn-group" role="group">
+                                            <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal"
+                                                th:data-bs-target="'#approveModal' + ${app.id}">
+                                                <i class="bi bi-check-circle me-1"></i>Approve
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm ms-1"
+                                                data-bs-toggle="modal" th:data-bs-target="'#rejectModal' + ${app.id}">
+                                                <i class="bi bi-x-circle me-1"></i>Reject
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a th:href="@{/requests}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to My Requests
+            </a>
+        </div>
+    </div>
+
+    <!-- Custom Approval and Rejection Modals -->
+    <div th:each="app : ${applications}" th:if="${app.status.name() == 'PENDING'}">
+        <!-- Approve Modal -->
+        <div class="modal fade" th:id="'approveModal' + ${app.id}" tabindex="-1" aria-labelledby="approveModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header bg-success text-white border-0">
+                        <h5 class="modal-title" th:id="'approveModalLabel' + ${app.id}">
+                            <i class="bi bi-check-circle me-2"></i>Approve Application
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="text-center mb-3">
+                            <i class="bi bi-person-check text-success" style="font-size: 3rem;"></i>
+                        </div>
+                        <h6 class="text-center mb-3">Approve this provider's application?</h6>
+                        <div class="alert alert-info border-0" style="background-color: #e3f2fd;">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person-circle me-3" style="font-size: 2rem;"></i>
+                                <div>
+                                    <strong th:text="${app.provider.firstName + ' ' + app.provider.lastName}">Provider
+                                        Name</strong><br>
+                                    <small class="text-muted" th:text="${app.provider.email}">provider@email.com</small>
+                                </div>
+                            </div>
+                            <div th:if="${app.message}" class="mt-3">
+                                <strong>Message:</strong>
+                                <p class="mb-0 mt-1" th:text="${app.message}">Application message</p>
+                            </div>
+                        </div>
+                        <p class="text-muted text-center mb-0">
+                            By approving this application, you're selecting this provider to help with your request.
+                        </p>
+                    </div>
+                    <div class="modal-footer border-0 justify-content-center">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </button>
+                        <form th:action="@{|/applications/approve/${app.id}|}" method="post" style="display: inline;">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="bi bi-check-circle me-2"></i>Approve Provider
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reject Modal -->
+        <div class="modal fade" th:id="'rejectModal' + ${app.id}" tabindex="-1" aria-labelledby="rejectModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header bg-danger text-white border-0">
+                        <h5 class="modal-title" th:id="'rejectModalLabel' + ${app.id}">
+                            <i class="bi bi-x-circle me-2"></i>Reject Application
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="text-center mb-3">
+                            <i class="bi bi-person-x text-danger" style="font-size: 3rem;"></i>
+                        </div>
+                        <h6 class="text-center mb-3">Reject this provider's application?</h6>
+                        <div class="alert alert-warning border-0" style="background-color: #fff3cd;">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-person-circle me-3" style="font-size: 2rem;"></i>
+                                <div>
+                                    <strong th:text="${app.provider.firstName + ' ' + app.provider.lastName}">Provider
+                                        Name</strong><br>
+                                    <small class="text-muted" th:text="${app.provider.email}">provider@email.com</small>
+                                </div>
+                            </div>
+                            <div th:if="${app.message}" class="mt-3">
+                                <strong>Message:</strong>
+                                <p class="mb-0 mt-1" th:text="${app.message}">Application message</p>
+                            </div>
+                        </div>
+                        <p class="text-muted text-center mb-0">
+                            This action will decline this provider's offer to help with your request.
+                        </p>
+                    </div>
+                    <div class="modal-footer border-0 justify-content-center">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-arrow-left me-2"></i>Go Back
+                        </button>
+                        <form th:action="@{|/applications/reject/${app.id}|}" method="post" style="display: inline;">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="bi bi-x-circle me-2"></i>Reject Application
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

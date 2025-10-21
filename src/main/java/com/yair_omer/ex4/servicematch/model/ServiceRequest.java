@@ -28,7 +28,7 @@ public class ServiceRequest {
     private String description;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
+    @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
     // מי יצר את הבקשה – SEEKER

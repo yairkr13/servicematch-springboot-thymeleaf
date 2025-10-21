@@ -3,6 +3,7 @@ package com.yair_omer.ex4.servicematch.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(
@@ -35,6 +36,15 @@ public class User {
     @Column(nullable = false, length = 60)
     private String lastName;
 
+    @Column(nullable = false)
+    private Boolean isPro = false;
+
+    @Column(nullable = false)
+    private Boolean banned = false;
+
+    @Column
+    private LocalDateTime bannedAt;
+
     public Long getId() { return id; }
 
     public String getEmail() { return email; }
@@ -51,4 +61,20 @@ public class User {
 
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
+
+    public Boolean getIsPro() { return isPro; }
+    public void setIsPro(Boolean isPro) { this.isPro = isPro != null ? isPro : false; }
+
+    public Boolean getBanned() { return banned != null ? banned : false; }
+    public void setBanned(Boolean banned) { 
+        this.banned = banned != null ? banned : false;
+        if (this.banned) {
+            this.bannedAt = LocalDateTime.now();
+        } else {
+            this.bannedAt = null;
+        }
+    }
+
+    public LocalDateTime getBannedAt() { return bannedAt; }
+    public void setBannedAt(LocalDateTime bannedAt) { this.bannedAt = bannedAt; }
 }
