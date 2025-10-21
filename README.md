@@ -2,7 +2,7 @@
 
 This is a full-stack web application built with Spring Boot, Thymeleaf, and MySQL, designed to connect people who need services with qualified service providers. The platform supports three types of users: seekers, providers, and administrators. Each user has their own personalized experience based on their role in the system.
 
-The goal of this project is to create a reliable marketplace where people can easily find and hire service providers for various tasks — while giving service providers a platform to showcase their skills and grow their business.
+The goal of this project is to create a reliable marketplace where people can easily find and hire service providers for various tasks - while giving service providers a platform to showcase their skills and grow their business.
 
 **📄 Link to the full explanation and project record:**  
 [Google Drive – Record](https://drive.google.com)
@@ -109,7 +109,7 @@ Currently, the Pro upgrade provides two main benefits:
 
 ## ⚠️ Known Limitations
 
-In this project, each user account is assigned a single role — either **seeker** or **provider** — based on the selection during registration.
+In this project, each user account is assigned a single role - either **seeker** or **provider** - based on the selection during registration.
 
-- If you want to act as both a seeker and a provider, you will need to register twice using two different email addresses — once for each role.
+- If you want to act as both a seeker and a provider, you will need to register twice using two different email addresses - once for each role.
 - The admin role is typically assigned manually through database updates.
