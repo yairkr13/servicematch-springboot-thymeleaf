@@ -1,5 +1,5 @@
 # 🔧 ServiceMatch – Web Project
-try
+
 This is a full-stack web application built with Spring Boot, Thymeleaf, and MySQL, designed to connect people who need services with qualified service providers. The platform supports three types of users: seekers, providers, and administrators. Each user has their own personalized experience based on their role in the system.
 
 The goal of this project is to create a reliable marketplace where people can easily find and hire service providers for various tasks — while giving service providers a platform to showcase their skills and grow their business.
