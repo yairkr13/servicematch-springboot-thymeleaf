@@ -86,9 +86,11 @@ This file is located inside the project repository (in the root folder). To see 
 ---
 
 ### 🔑 AI Configuration
-**This section is very important if you want PRO features to work properly!**
+<span style="color:red">**This section is very important if you want PRO features to work properly!**</span>
+
 
 Please note - in order to enable the "Generate Description with AI" button, you need to have an API key for Gemini, which you will need to set as an environment variable for the project. The environment variable should be called GEMINI_API_KEY.
+
 This is done as a security measure to not expose the key in the code itself.
 
 ## 💎 Pro Features
