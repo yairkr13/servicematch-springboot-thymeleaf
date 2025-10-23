@@ -100,7 +100,7 @@ In this version, only Seekers have the option to "upgrade" and become Pro users.
 Currently, the Pro upgrade provides two main benefits:
 
 - **Unlimited Service Requests**: Ability to submit more than 2 service requests.
-- **AI-Powered Request Completion**: Access to AI-powered request completion using Gemini integration, which helps generate and refine the service request details automatically.
+- **AI-Powered Request Completion**: Access to AI-powered request completion using Gemini integration, which helps generate and refine the service request details automatically (Carefully review the AI ​​Configuration above).
 
 ---
 
