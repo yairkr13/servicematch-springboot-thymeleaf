@@ -519,10 +519,10 @@ public class AdminController {
             System.out.println("✓ Created profile for Mike (Seeker)");
 
             System.out.println("✓ Created user profiles for all users");
-        } catch (Exception e) {
+        }
+        catch (Exception e) {
             System.err.println("✗ Error creating user profiles: " + e.getMessage());
             e.printStackTrace();
-            throw new RuntimeException("Failed to create user profiles", e);
         }
     }
 
