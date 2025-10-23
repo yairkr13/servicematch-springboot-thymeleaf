@@ -17,7 +17,7 @@ The system is divided into three main parts: seekers, providers, and shared func
 
 - New users can register as either a seeker or a provider.
 - Login is protected using Spring Security.
-- Users can upgrade to Pro status for enhanced features.
+- Seekers can upgrade to Pro status for enhanced features.
 
 ---
 
@@ -86,15 +86,9 @@ This file is located inside the project repository (in the root folder). To see 
 ---
 
 ### 🔑 AI Configuration
-
-The Gemini API is configured in application.properties:
-
-```properties
-gemini.api.key=AIzaSyC0h0Wk5W8m20EA2D9BbUAtf-35uTLBwmY
-gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
-```
-
----
+***This section is very important if you want PRO features to work properly!***
+Please note - in order to enable the "Generate Description with AI" button, you need to have an API key for Gemini, which you will need to set as an environment variable for the project. The environment variable should be called GEMINI_API_KEY.
+This is done as a security measure to not expose the key in the code itself.
 
 ## 💎 Pro Features
 
@@ -112,7 +106,7 @@ Currently, the Pro upgrade provides two main benefits:
 In this project, each user account is assigned a single role - either **seeker** or **provider** - based on the selection during registration.
 
 - If you want to act as both a seeker and a provider, you will need to register twice using two different email addresses - once for each role.
-- The admin role is typically assigned manually through database updates.
+- The admin role is assigned manually through database updates.
 
 | Name               | Email                                                 | ID        |
 | ------------------ | ----------------------------------------------------- | --------- |
