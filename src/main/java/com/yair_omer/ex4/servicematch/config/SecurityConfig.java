@@ -83,7 +83,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/check-ban-status").authenticated()
                         
                         // Provider routes
-                        .requestMatchers("/categories/**").hasAnyRole("PROVIDER", "ADMIN")
+                        .requestMatchers("/categories/**").hasRole("ADMIN")
                         .requestMatchers("/proposals/**", "/browse/**").hasRole("PROVIDER")
                         .requestMatchers("/applications/apply/**", "/applications/my").hasRole("PROVIDER")
                         

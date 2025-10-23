@@ -113,3 +113,8 @@ In this project, each user account is assigned a single role - either **seeker**
 
 - If you want to act as both a seeker and a provider, you will need to register twice using two different email addresses - once for each role.
 - The admin role is typically assigned manually through database updates.
+
+| Name               | Email                                                 | ID        |
+| ------------------ | ----------------------------------------------------- | --------- |
+| **Omer Shimoni**   | [omershi@edu.jmc.ac.il](mailto:omershi@edu.jmc.ac.il) | 318201597 |
+| **Yair Krothamer** | [yairkr@edu.jmc.ac.il](mailto:yairkr@edu.jmc.ac.il)   | 319010195 |

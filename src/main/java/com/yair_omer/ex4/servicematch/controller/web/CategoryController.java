@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequestMapping("/categories")
-@PreAuthorize("hasRole('PROVIDER') or hasRole('ADMIN')")
+@PreAuthorize("hasRole('ADMIN')")
 public class CategoryController {
 
     private final CategoryRepository categories;
