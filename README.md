@@ -5,7 +5,7 @@ This is a full-stack web application built with Spring Boot, Thymeleaf, and MySQ
 The goal of this project is to create a reliable marketplace where people can easily find and hire service providers for various tasks - while giving service providers a platform to showcase their skills and grow their business.
 
 **📄 Link to the full explanation and project record:**      
-[Google Drive – Record](https://drive.google.com)
+[Google Drive – Record]https://drive.google.com/file/d/1UIDTXuf5l9j2ZJoOtTvqpuRYNtOwfgG-/view?usp=sharing)
 
 ---
 
