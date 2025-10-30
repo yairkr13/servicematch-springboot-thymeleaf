@@ -1,4 +1,4 @@
-package com.yair_omer.ex4.servicematch.controller.web;
+/*package com.yair_omer.ex4.servicematch.controller.web;
 
 import com.yair_omer.ex4.servicematch.model.Category;
 import com.yair_omer.ex4.servicematch.repo.CategoryRepository;
@@ -104,4 +104,4 @@ public class CategoryController {
         }
         return "redirect:/categories";
     }
-}
+}*/
